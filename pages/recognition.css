@@ -1,0 +1,72 @@
+.sg-recognition-card input[type="file"] {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+  font-size: 14px;
+}
+
+.sg-recognition-preview {
+  display: flex;
+  min-height: 180px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px dashed #c9d8d0;
+  border-radius: 12px;
+  background: #f8fbf8;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+.sg-recognition-preview img,
+.sg-recognition-result-image {
+  display: block;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.sg-recognition-preview img {
+  max-height: 280px;
+}
+
+.sg-recognition-message {
+  min-height: 20px;
+  margin: 10px 0 0;
+}
+
+.sg-recognition-message.is-error {
+  color: var(--danger);
+}
+
+.sg-recognition-result-image {
+  width: 100%;
+  max-height: 220px;
+  border-radius: 12px;
+  background: #f7f5ef;
+}
+
+.sg-recognition-result dl {
+  margin: 12px 0;
+}
+
+.sg-recognition-result dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.sg-recognition-result dt {
+  color: var(--muted);
+}
+
+.sg-recognition-result dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.sg-recognition-result .btn:disabled {
+  opacity: 0.6;
+}
