@@ -53,3 +53,93 @@ body {
   color: var(--muted); font-size: 13px;
 }
 .bottom-nav button.active { color: var(--primary); font-weight: 600; }
+/* 文件输入框不溢出 */
+.file-input {
+  width: 100%;
+  max-width: 100%;
+  margin: 8px 0;
+  font-size: 13px;
+}
+
+/* 预览区 */
+.preview-box {
+  margin: 10px 0;
+  min-height: 80px;
+  border: 1px dashed #ddd;
+  border-radius: 12px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+}
+.preview-img {
+  max-width: 100%;
+  max-height: 180px;
+  border-radius: 8px;
+  object-fit: contain;
+}
+.file-name {
+  margin: 0;
+  max-width: 100%;
+  font-size: 12px;
+  color: var(--muted);
+  word-break: break-all;
+}
+
+/* 临期卡片窄屏不挤 */
+.food-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid #eee;
+}
+.food-info {
+  min-width: 0;
+  flex: 1;
+}
+.food-info strong,
+.food-info p {
+  word-break: break-all;
+}
+.food-card .tag {
+  flex-shrink: 0;
+}
+
+/* 下拉框 */
+select {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  border: 1px solid #ddd;
+  border-radius: var(--radius-btn);
+  background: #fff;
+  font-size: 15px;
+}
+
+/* 页面内轻提示 */
+.home-tip {
+  position: fixed;
+  left: 50%;
+  top: 20px;
+  transform: translateX(-50%) translateY(-20px);
+  max-width: 90%;
+  padding: 10px 16px;
+  border-radius: 20px;
+  background: rgba(0, 0, 0, .8);
+  color: #fff;
+  font-size: 13px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: .25s;
+  z-index: 999;
+}
+.home-tip.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
