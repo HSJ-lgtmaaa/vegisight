@@ -1,0 +1,55 @@
+:root {
+  --primary: #2F8F6B;
+  --bg: #F7F5EF;
+  --danger: #E05A4F;
+  --warning: #E6A23C;
+  --success: #3FAE7A;
+  --text: #222;
+  --muted: #777;
+  --radius-card: 16px;
+  --radius-btn: 12px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: system-ui, -apple-system, "PingFang SC", sans-serif;
+}
+#app {
+  max-width: 480px; margin: 0 auto;
+  padding: 16px 16px 86px;
+}
+.hidden { display: none !important; }
+.page-header h1 { margin: 8px 0 4px; font-size: 24px; }
+.muted { color: var(--muted); font-size: 13px; }
+.card {
+  background: #fff; border-radius: var(--radius-card);
+  padding: 16px; margin-bottom: 12px;
+  box-shadow: 0 4px 16px rgba(0,0,0,.05);
+}
+.card h2 { margin: 0 0 10px; font-size: 17px; }
+.btn {
+  width: 100%; padding: 12px; margin-top: 10px;
+  border: 1px solid #ddd; border-radius: var(--radius-btn);
+  background: #fff; font-size: 15px;
+}
+.btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.link { border: 0; background: none; color: var(--primary); }
+.row-between { display: flex; justify-content: space-between; align-items: center; }
+.food-card {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 0; border-top: 1px solid #eee;
+}
+.tag { padding: 3px 8px; border-radius: 999px; font-size: 12px; color: #fff; }
+.tag.danger { background: var(--danger); }
+.tag.warning { background: var(--warning); }
+.tag.success { background: var(--success); }
+.bottom-nav {
+  position: fixed; left: 50%; bottom: 0; transform: translateX(-50%);
+  width: 100%; max-width: 480px; display: flex;
+  background: #fff; border-top: 1px solid #eee;
+}
+.bottom-nav button {
+  flex: 1; padding: 14px 0; border: 0; background: #fff;
+  color: var(--muted); font-size: 13px;
+}
+.bottom-nav button.active { color: var(--primary); font-weight: 600; }
