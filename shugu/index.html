@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>蔬谷鲜察</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="app">
+    <section id="page-home" class="page"></section>
+    <section id="page-recognition" class="page hidden"></section>
+    <section id="page-recommendation" class="page hidden"></section>
+    <section id="page-fridge" class="page hidden"></section>
+    <section id="page-settings" class="page hidden"></section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button data-page="home" class="active">首页</button>
+    <button data-page="fridge">我的冰箱</button>
+    <button data-page="settings">设置</button>
+  </nav>
+
+  <script src="app.js" defer></script>
+  <script src="pages/home.js" defer></script>
+  <!-- B/C/D 文件有初版后再加：
+  <script src="pages/recognition.js" defer></script>
+  <script src="pages/recommendation.js" defer></script>
+  <script src="pages/fridge.js" defer></script>
+  <script src="pages/settings.js" defer></script>
+  -->
+</body>
+</html>
