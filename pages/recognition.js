@@ -38,11 +38,10 @@
     lemon: '柠檬',
     fig: '无花果'
   };
-  const FOODS = {
-    apple: { name: '苹果', category: '水果' },
-    tomato: { name: '西红柿', category: '蔬菜' },
-    broccoli: { name: '西兰花', category: '蔬菜' }
-  };
+  const FRUIT_LABELS = new Set([
+    'apple', 'banana', 'orange', 'mango', 'pineapple', 'pomegranate',
+    'pear', 'kiwi', 'grapes', 'strawberry', 'watermelon', 'lemon', 'fig'
+  ]);
   const GREEN_APPLE_CONFUSERS = {
     kiwi: '猕猴桃',
     pear: '梨',
@@ -342,47 +341,19 @@
     let total = 0;
     for (let i = 0; i < logits.length; i++) total += Math.exp(logits[i] - maxLogit);
     const confidence = 1 / total;
-    const appleConfidence = Math.exp(logits[MODEL_LABELS.indexOf('apple')] - maxLogit) / total;
     const label = MODEL_LABELS[bestIndex];
-    const supportedLabels = ['apple', 'tomato', 'broccoli'];
-    const supportedScores = supportedLabels.map(supportedLabel => ({
-      label: supportedLabel,
-      logit: logits[MODEL_LABELS.indexOf(supportedLabel)]
-    })).sort((first, second) => second.logit - first.logit);
-    const supportedMaxLogit = supportedScores[0].logit;
-    const supportedTotal = supportedScores.reduce(
-      (sum, score) => sum + Math.exp(score.logit - supportedMaxLogit),
-      0
-    );
-    const supportedConfidence = 1 / supportedTotal;
-    const supportedAppleConfidence =
-      Math.exp(logits[MODEL_LABELS.indexOf('apple')] - supportedMaxLogit) / supportedTotal;
+    const appleConfidence = Math.exp(logits[MODEL_LABELS.indexOf('apple')] - maxLogit) / total;
     const greenRatio = getGreenRatio(pixels);
-    const greenAppleCandidate = label !== 'apple' &&
+    const possibleGreenApple = label !== 'apple' &&
       Object.prototype.hasOwnProperty.call(GREEN_APPLE_CONFUSERS, label) &&
       appleConfidence >= 0.15 &&
       greenRatio >= 0.01;
-    const paleAppleCandidate = label === 'kiwi' &&
-      supportedScores[0].label === 'tomato' &&
-      supportedAppleConfidence >= 0.2 &&
-      supportedConfidence < 0.5 &&
-      confidence < 0.35;
-    const supportedFallback = !FOODS[label] && supportedConfidence >= 0.5;
-    const suggestedLabel = greenAppleCandidate || paleAppleCandidate
-      ? 'apple'
-      : supportedFallback ? supportedScores[0].label : '';
 
     return {
       label,
       confidence,
-      suggestedLabel,
-      suggestionReason: greenAppleCandidate
-        ? 'green-apple'
-        : paleAppleCandidate ? 'apple-candidate' : supportedFallback ? 'supported-class' : '',
+      possibleGreenApple,
       appleConfidence,
-      supportedLabel: supportedScores[0].label,
-      supportedConfidence,
-      supportedAppleConfidence,
       greenRatio,
       pixels
     };
@@ -410,7 +381,10 @@
   }
 
   function createFood(label, imageDataUrl, freshness) {
-    const info = FOODS[label];
+    const info = {
+      name: MODEL_LABEL_NAMES[label],
+      category: FRUIT_LABELS.has(label) ? '水果' : '蔬菜'
+    };
     const today = window.SG.today();
     return {
       id: 'food_' + Date.now(),
@@ -432,18 +406,14 @@
     result.replaceChildren();
     result.classList.remove('hidden');
 
-    const resultLabel = prediction.suggestedLabel || prediction.label;
-    const greenAppleSuggestion = prediction.suggestionReason === 'green-apple';
-    const appleSuggestion = prediction.suggestionReason === 'apple-candidate';
-    const supportedClassSuggestion = prediction.suggestionReason === 'supported-class';
-    const food = FOODS[resultLabel];
-    const isSupported = Boolean(food);
-    const needsReview = !isSupported || prediction.confidence < CONFIDENCE_THRESHOLD || Boolean(prediction.suggestedLabel);
+    const resultLabel = prediction.label;
+    const food = {
+      name: MODEL_LABEL_NAMES[resultLabel],
+      category: FRUIT_LABELS.has(resultLabel) ? '水果' : '蔬菜'
+    };
+    const needsReview = prediction.confidence < CONFIDENCE_THRESHOLD || prediction.possibleGreenApple;
     const title = document.createElement('h2');
-    title.textContent = greenAppleSuggestion
-      ? '可能是青苹果，请核对'
-      : appleSuggestion ? '可能是苹果，请核对'
-      : supportedClassSuggestion ? `${food.name}候选，请核对` : isSupported ? food.name : '暂无法可靠识别';
+    title.textContent = food.name;
 
     const image = document.createElement('img');
     image.className = 'sg-recognition-result-image';
@@ -451,39 +421,13 @@
     image.alt = '上传的食材图片';
 
     const details = document.createElement('dl');
-    const freshnessValue = isSupported
-      ? estimateFreshness(prediction.pixels, resultLabel)
-      : null;
+    const freshnessValue = estimateFreshness(prediction.pixels, resultLabel);
     const detailRows = [
-      ['识别结果', greenAppleSuggestion ? '可能是苹果（青苹果候选）' : isSupported ? food.name : '不属于当前支持的三类'],
-      ['类别', isSupported ? food.category : '待确认'],
+      ['模型识别类别', food.name],
+      ['类别', food.category],
       ['模型置信度', Math.round(prediction.confidence * 100) + '%'],
-      ['外观新鲜度（演示估算）', freshnessValue ? freshnessValue.label : '选择食材类别后估算']
+      ['外观新鲜度（演示估算）', freshnessValue.label]
     ];
-    if (prediction.label !== resultLabel) {
-      detailRows.splice(1, 0, ['模型首选类别', MODEL_LABEL_NAMES[prediction.label] || prediction.label]);
-      if (supportedClassSuggestion) {
-        detailRows.splice(2, 0,
-          ['三类内候选', MODEL_LABEL_NAMES[resultLabel]],
-          ['三类内候选分数', Math.round(prediction.supportedConfidence * 100) + '%']);
-      } else if (appleSuggestion) {
-        detailRows.splice(2, 0,
-          ['苹果候选分数', Math.round(prediction.supportedAppleConfidence * 100) + '%']);
-      }
-    } else if (!isSupported) {
-      detailRows.splice(1, 0,
-        ['模型首选类别', MODEL_LABEL_NAMES[prediction.label] || prediction.label],
-        ['三类内候选', MODEL_LABEL_NAMES[prediction.supportedLabel] || prediction.supportedLabel],
-        ['三类内候选分数', Math.round(prediction.supportedConfidence * 100) + '%'],
-        ['模型苹果分数', Math.round(prediction.appleConfidence * 100) + '%'],
-        ['三类内苹果分数', Math.round(prediction.supportedAppleConfidence * 100) + '%'],
-        ['绿色区域比例', Math.round(prediction.greenRatio * 100) + '%']);
-    }
-    if (greenAppleSuggestion) {
-      detailRows.splice(2, 0,
-        ['模型首选类别', GREEN_APPLE_CONFUSERS[prediction.label]],
-        ['苹果候选置信度', Math.round(prediction.appleConfidence * 100) + '%']);
-    }
     detailRows.forEach(([label, value]) => {
       const row = document.createElement('div');
       const term = document.createElement('dt');
@@ -496,37 +440,27 @@
 
     const freshnessNote = document.createElement('p');
     freshnessNote.className = 'muted sg-recognition-freshness-note';
-    freshnessNote.textContent = freshnessValue
-      ? freshnessValue.note
-      : '该估算依据颜色特征，类别确认后显示。';
+    freshnessNote.textContent = freshnessValue.note;
 
     const note = document.createElement('p');
     note.className = 'muted sg-recognition-note';
-    note.textContent = greenAppleSuggestion
-      ? `模型首选为${GREEN_APPLE_CONFUSERS[prediction.label]}，但绿色区域和苹果候选分数提示可能是青苹果，请手动确认。图片只在本机处理。`
-      : appleSuggestion
-        ? '模型首选为猕猴桃，但苹果也是三类内候选之一；对于颜色偏浅的苹果，请核对后确认。图片只在本机处理。'
-      : supportedClassSuggestion
-        ? `模型首选为${MODEL_LABEL_NAMES[prediction.label] || prediction.label}；在苹果、西红柿和西兰花中，${food.name}候选分数最高，请核对后确认。图片只在本机处理。`
+    note.textContent = prediction.possibleGreenApple
+      ? `模型识别为${GREEN_APPLE_CONFUSERS[prediction.label]}；绿色特征也可能来自青苹果，请核对类别。图片只在本机处理。`
       : needsReview
-        ? '请核对模型结果；置信度低于60%或类别不在支持范围时，请手动选择。图片只在本机处理。'
-      : '本地模型识别完成。请核对结果后继续；外观估算仅供课堂演示参考。';
+        ? '模型置信度较低，请核对识别类别；也可以从完整类别列表中手动更正。图片只在本机处理。'
+        : '本地模型识别完成。请核对结果后继续；外观估算仅供课堂演示参考。';
 
     const select = document.createElement('select');
     select.id = 'recognition-correction';
     select.setAttribute('aria-label', '核对或更正食材类别');
     const defaultOption = document.createElement('option');
     defaultOption.value = '';
-    defaultOption.textContent = greenAppleSuggestion
-      ? '确认青苹果候选'
-      : appleSuggestion ? '确认苹果候选'
-      : supportedClassSuggestion ? '确认三类内候选'
-      : isSupported ? '使用模型识别结果' : '请选择食材类别';
+    defaultOption.textContent = '使用模型识别结果';
     select.appendChild(defaultOption);
-    Object.keys(FOODS).forEach(label => {
+    MODEL_LABELS.forEach(label => {
       const option = document.createElement('option');
       option.value = label;
-      option.textContent = FOODS[label].name;
+      option.textContent = MODEL_LABEL_NAMES[label];
       select.appendChild(option);
     });
 
@@ -534,26 +468,14 @@
     next.type = 'button';
     next.className = 'btn primary';
     next.textContent = needsReview ? '确认类别并查看储存建议' : '查看储存建议';
-    next.disabled = !isSupported;
     select.addEventListener('change', () => {
-      next.disabled = !isSupported && !select.value;
-      const selectedLabel = select.value || (isSupported ? resultLabel : '');
-      const selectedFreshness = selectedLabel
-        ? estimateFreshness(prediction.pixels, selectedLabel)
-        : null;
-      freshnessValueElement.textContent = selectedFreshness
-        ? selectedFreshness.label
-        : '选择食材类别后估算';
-      freshnessNote.textContent = selectedFreshness
-        ? selectedFreshness.note
-        : '该估算依据颜色特征，类别确认后显示。';
+      const selectedLabel = select.value || resultLabel;
+      const selectedFreshness = estimateFreshness(prediction.pixels, selectedLabel);
+      freshnessValueElement.textContent = selectedFreshness.label;
+      freshnessNote.textContent = selectedFreshness.note;
     });
     next.addEventListener('click', () => {
       const label = select.value || resultLabel;
-      if (!FOODS[label]) {
-        showMessage(container.querySelector('#recognition-message'), '请先选择苹果、西红柿或西兰花。', true);
-        return;
-      }
       window.SG.selectedFood = createFood(
         label,
         imageDataUrl,
@@ -571,7 +493,7 @@
     container.innerHTML = `
       <header class="page-header">
         <h1>食材识别</h1>
-        <p class="muted">本地模型支持苹果、西红柿和西兰花；新鲜度仅为外观演示估算</p>
+        <p class="muted">按本地模型的30种食材分类识别；新鲜度仅为外观演示估算</p>
       </header>
       <section class="card sg-recognition-card">
         <h2>选择食材图片</h2>
