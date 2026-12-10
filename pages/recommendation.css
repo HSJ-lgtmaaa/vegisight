@@ -1,0 +1,96 @@
+.recommendation-food {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.recommendation-image-wrap {
+  display: flex;
+  width: 88px;
+  height: 88px;
+  flex: 0 0 88px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #f3f7f2;
+  color: var(--primary);
+  font-size: 32px;
+}
+
+.recommendation-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.recommendation-food-details {
+  min-width: 0;
+  flex: 1;
+}
+
+.recommendation-food-details label,
+.recommendation-input-row label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.recommendation-food-details input,
+.recommendation-input-row input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: var(--radius-btn);
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+}
+
+.recommendation-food-details .muted {
+  margin: 6px 0 0;
+  line-height: 1.5;
+}
+
+.recommendation-details {
+  margin: 0;
+}
+
+.recommendation-details > div {
+  padding: 10px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.recommendation-details dt {
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.recommendation-details dd {
+  margin: 0;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.recommendation-caveat {
+  margin: 12px 0 0;
+  line-height: 1.6;
+}
+
+.recommendation-input-row {
+  margin: 12px 0;
+}
+
+.recommendation-plan,
+.recommendation-message {
+  min-height: 20px;
+  margin: 8px 0;
+  line-height: 1.5;
+}
+
+.recommendation-message.is-error {
+  color: var(--danger);
+}

@@ -1,6 +1,7 @@
 window.renderHome = function (container) {
   const foods = window.SG.getFoods().filter(f => f.status !== '已吃完');
   const expiring = foods
+    .filter(f => calcDays(f.expireDate) <= 3)
     .slice()
     .sort((a, b) => String(a.expireDate).localeCompare(String(b.expireDate)))
     .slice(0, 3);
